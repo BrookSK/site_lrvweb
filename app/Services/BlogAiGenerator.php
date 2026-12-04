@@ -208,7 +208,11 @@ Responda somente com o JSON.";
      */
     private static function generateImage(string $apiKey, string $keyword, ?string &$error): string
     {
-        $imageModel = Config::setting('openai.image_model') ?: Config::get('openai.image_model', 'gpt-image-1-mini');
+        $imageModel = Config::setting('openai.image_model') ?: Config::get('openai.image_model', 'gpt-image-1');
+        // Valores antigos salvos (ex: gpt-image-1-mini, que não existe) caem no padrão
+        if (!in_array($imageModel, ['gpt-image-1', 'dall-e-3'], true)) {
+            $imageModel = 'gpt-image-1';
+        }
 
         $prompt = "Create a professional, modern, visually appealing blog cover image related to: {$keyword}. Style: clean, minimal, tech-oriented, with purple and dark tones. IMPORTANT: Do NOT include any text, letters, words or typography in the image. Pure visual/graphic only.";
 

@@ -338,10 +338,9 @@ $fc = $fileConfig;
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Modelo de imagem</label>
-                            <?php $imageModel = $fc['openai']['image_model'] ?? 'gpt-image-1-mini'; ?>
+                            <?php $imageModel = $fc['openai']['image_model'] ?? 'gpt-image-1'; ?>
                             <select name="openai_image_model" class="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                                <option value="gpt-image-1-mini" <?= $imageModel === 'gpt-image-1-mini' ? 'selected' : '' ?>>GPT Image 1 mini (barato, recomendado)</option>
-                                <option value="gpt-image-1" <?= $imageModel === 'gpt-image-1' ? 'selected' : '' ?>>GPT Image 1 (melhor qualidade, mais caro)</option>
+                                <option value="gpt-image-1" <?= $imageModel === 'gpt-image-1' ? 'selected' : '' ?>>GPT Image 1 (recomendado)</option>
                                 <option value="dall-e-3" <?= $imageModel === 'dall-e-3' ? 'selected' : '' ?>>DALL-E 3</option>
                             </select>
                         </div>
