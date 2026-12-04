@@ -138,7 +138,7 @@ class BlogController extends Controller
 
         $language = $request->input('language') ?? 'pt';
         $topic = $request->input('topic') ?? '';
-        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4');
+        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4o');
 
         $db = Database::getInstance();
 
@@ -194,7 +194,7 @@ Retorne APENAS um JSON válido com essas chaves.";
             curl_close($ch);
 
             if ($httpCode !== 200 || !$aiResponse) {
-                throw new \RuntimeException("OpenAI API error (HTTP {$httpCode})");
+                $err = json_decode((string) $aiResponse, true); throw new \RuntimeException("OpenAI API error (HTTP {$httpCode}): " . ($err['error']['message'] ?? 'sem detalhes'));
             }
 
             $result = json_decode($aiResponse, true);
@@ -324,7 +324,7 @@ Retorne APENAS um JSON válido com essas chaves.";
         $fileConfig = Config::get('openai') ?? [];
         $dbConfig = [
             'api_key' => Config::setting('openai.api_key') ?: ($fileConfig['api_key'] ?? ''),
-            'model' => Config::setting('openai.model') ?: ($fileConfig['model'] ?? 'gpt-4'),
+            'model' => Config::setting('openai.model') ?: ($fileConfig['model'] ?? 'gpt-4o'),
             'blog_frequency' => Config::setting('openai.blog_frequency') ?: ($fileConfig['blog_frequency'] ?? 'weekly'),
             'blog_enabled' => Config::setting('openai.blog_enabled') ?: ($fileConfig['blog_enabled'] ?? false),
             'blog_languages' => Config::setting('openai.blog_languages') ?: implode(',', $fileConfig['blog_languages'] ?? ['pt','en','es']),
