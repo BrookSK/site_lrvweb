@@ -332,7 +332,7 @@ class SettingsController extends Controller
     {
         $data = [
             'model' => $request->input('openai_model') ?? 'gpt-4o-mini',
-            'image_model' => $request->input('openai_image_model') ?? 'gpt-image-1',
+            'image_model' => $request->input('openai_image_model') ?? 'gpt-image-2',
             'blog_frequency' => $request->input('openai_frequency') ?? 'weekly',
             'blog_enabled' => $request->input('openai_enabled') ? '1' : '0',
             'blog_languages' => $request->input('openai_languages') ?? 'pt,en,es',
