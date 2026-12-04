@@ -216,9 +216,8 @@ Responda somente com o JSON.";
 
         $prompt = "Create a professional, modern, visually appealing blog cover image related to: {$keyword}. Style: clean, minimal, tech-oriented, with purple and dark tones. IMPORTANT: Do NOT include any text, letters, words or typography in the image. Pure visual/graphic only.";
 
-        $payload = $imageModel === 'dall-e-3'
-            ? ['model' => $imageModel, 'prompt' => $prompt, 'n' => 1, 'size' => '1792x1024', 'quality' => 'standard']
-            : ['model' => $imageModel, 'prompt' => $prompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium'];
+        // Tenta o modelo configurado e, se a conta não tiver acesso, os outros
+        $candidates = array_values(array_unique([$imageModel, 'dall-e-3', 'gpt-image-1']));
 
         try {
             $dir = ROOT_PATH . '/public/assets/img/blog/';
@@ -229,21 +228,37 @@ Responda somente com o JSON.";
                 throw new \RuntimeException('Sem permissão de escrita em public/assets/img/blog');
             }
 
-            $ch = curl_init('https://api.openai.com/v1/images/generations');
-            curl_setopt_array($ch, [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => json_encode($payload),
-                CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer {$apiKey}"],
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 180,
-            ]);
-            $response = curl_exec($ch);
-            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            $response = null;
+            $errors = [];
 
-            if ($httpCode !== 200 || !$response) {
-                $err = json_decode((string) $response, true);
-                throw new \RuntimeException("{$imageModel} (HTTP {$httpCode}): " . ($err['error']['message'] ?? 'sem detalhes'));
+            foreach ($candidates as $candidate) {
+                $payload = $candidate === 'dall-e-3'
+                    ? ['model' => $candidate, 'prompt' => $prompt, 'n' => 1, 'size' => '1792x1024', 'quality' => 'standard']
+                    : ['model' => $candidate, 'prompt' => $prompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium'];
+
+                $ch = curl_init('https://api.openai.com/v1/images/generations');
+                curl_setopt_array($ch, [
+                    CURLOPT_POST => true,
+                    CURLOPT_POSTFIELDS => json_encode($payload),
+                    CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer {$apiKey}"],
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_TIMEOUT => 180,
+                ]);
+                $body = curl_exec($ch);
+                $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+
+                if ($httpCode === 200 && $body) {
+                    $response = $body;
+                    break;
+                }
+
+                $err = json_decode((string) $body, true);
+                $errors[] = "{$candidate} (HTTP {$httpCode}): " . ($err['error']['message'] ?? 'sem detalhes');
+            }
+
+            if ($response === null) {
+                throw new \RuntimeException(implode(' | ', $errors));
             }
 
             $result = json_decode($response, true);
