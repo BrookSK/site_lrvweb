@@ -29,7 +29,7 @@
     <h4 class="text-white font-semibold mb-3">🚀 Gerar Post Agora</h4>
     <p class="text-sm text-gray-400 mb-4">Gere um artigo instantaneamente. A IA vai criar título, conteúdo, SEO e buscar uma imagem relacionada automaticamente.</p>
 
-    <form action="/admin/blog/ia/gerar" method="POST" class="flex flex-col sm:flex-row gap-4">
+    <form action="/admin/blog/ia/gerar" method="POST" id="ai-gen-form" class="flex flex-col sm:flex-row gap-4">
         <?= \Core\View::csrf() ?>
         <div class="flex-1">
             <input type="text" name="topic" placeholder="Tema (opcional). Ex: Benefícios da hospedagem cloud para e-commerce" class="w-full px-4 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm placeholder-gray-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500">
@@ -42,10 +42,99 @@
                 <option value="es">Español</option>
             </select>
         </div>
-        <button type="submit" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition flex items-center gap-2 whitespace-nowrap">
+        <button type="submit" id="ai-gen-btn" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition flex items-center gap-2 whitespace-nowrap">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Gerar com IA
         </button>
     </form>
+
+    <!-- Progresso da geração (cada etapa é uma requisição separada) -->
+    <div id="ai-progress" class="hidden mt-4 p-4 bg-gray-900 border border-gray-700 rounded-lg">
+        <p class="text-sm text-gray-200 font-medium mb-2">Gerando... não feche nem recarregue esta página.</p>
+        <ul id="ai-progress-list" class="space-y-1 text-sm text-gray-400"></ul>
+    </div>
+
+    <script>
+    (function () {
+        const form = document.getElementById('ai-gen-form');
+        const btn = document.getElementById('ai-gen-btn');
+        const box = document.getElementById('ai-progress');
+        const list = document.getElementById('ai-progress-list');
+        const names = { pt: 'Português', en: 'English', es: 'Español' };
+
+        function addLine(text) {
+            const li = document.createElement('li');
+            li.textContent = '⏳ ' + text;
+            list.appendChild(li);
+            return li;
+        }
+        function finish(li, ok, text) {
+            li.textContent = (ok ? '✅ ' : '❌ ') + text;
+            li.className = ok ? 'text-green-400' : 'text-red-400';
+        }
+
+        async function call(data) {
+            const body = new FormData();
+            body.append('_token', form.querySelector('input[name="_token"]').value);
+            Object.entries(data).forEach(([k, v]) => {
+                if (Array.isArray(v)) v.forEach(x => body.append(k + '[]', x));
+                else body.append(k, v);
+            });
+            const res = await fetch('/admin/blog/ia/passo', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body
+            });
+            let json = null;
+            try { json = await res.json(); } catch (e) { /* resposta não-JSON (ex: 504) */ }
+            if (!res.ok || !json || json.success === false) {
+                throw new Error((json && (json.message || json.error)) || ('HTTP ' + res.status));
+            }
+            return json.data;
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            btn.disabled = true;
+            list.innerHTML = '';
+            box.classList.remove('hidden');
+
+            const langSel = form.querySelector('select[name="language"]').value;
+            const languages = langSel === 'all' ? ['pt', 'en', 'es'] : [langSel];
+            let topic = form.querySelector('input[name="topic"]').value.trim();
+            const postIds = [];
+            let keyword = 'technology';
+
+            for (const lang of languages) {
+                const li = addLine('Escrevendo artigo em ' + names[lang] + '...');
+                try {
+                    const post = await call({ step: 'post', language: lang, topic });
+                    postIds.push(post.post_id);
+                    // Os próximos idiomas cobrem o mesmo assunto do primeiro
+                    if (!topic) { topic = post.title; keyword = post.image_search || keyword; }
+                    finish(li, true, names[lang] + ': ' + post.title);
+                } catch (err) {
+                    finish(li, false, names[lang] + ' falhou: ' + err.message);
+                }
+            }
+
+            if (postIds.length) {
+                const li = addLine('Gerando a imagem de capa...');
+                try {
+                    await call({ step: 'cover', keyword, post_ids: postIds });
+                    finish(li, true, 'Imagem de capa aplicada nos ' + postIds.length + ' post(s)');
+                } catch (err) {
+                    finish(li, false, 'Imagem NÃO gerada: ' + err.message);
+                }
+                const done = document.createElement('li');
+                done.className = 'pt-2';
+                done.innerHTML = '<a href="/admin/blog" class="text-purple-400 underline">Ver posts no blog</a> · <a href="/admin/blog/ia/configuracoes" class="text-purple-400 underline">Atualizar histórico</a>';
+                list.appendChild(done);
+            }
+
+            btn.disabled = false;
+        });
+    })();
+    </script>
 </div>
 
 <!-- Como funciona -->

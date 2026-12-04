@@ -26,22 +26,17 @@ class BlogAiGenerator
     ];
 
     /**
-     * Gera um post por idioma.
+     * Gera tudo de uma vez (usado pelo cron, que não passa pelo Cloudflare).
+     * Para o painel use generateOne() + createCover() em requisições separadas.
      *
      * @param string[] $languages Ex: ['pt', 'en', 'es']
      * @return array{results: array<int, array<string, mixed>>, image_error: ?string}
      */
     public static function generate(string $topic, array $languages, ?int $authorId = null): array
     {
-        @set_time_limit(600);
+        @set_time_limit(900);
         @ignore_user_abort(true);
 
-        $apiKey = Config::get('openai.api_key') ?: Config::setting('openai.api_key');
-        if (empty($apiKey)) {
-            return ['results' => [['lang' => '-', 'status' => 'error', 'message' => 'API Key do OpenAI não configurada']], 'image_error' => null];
-        }
-
-        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4o-mini');
         $languages = array_values(array_unique(array_filter(
             array_map('trim', $languages),
             fn($l) => isset(self::LANG_NAMES[$l])
@@ -50,83 +45,141 @@ class BlogAiGenerator
             $languages = ['pt'];
         }
 
-        $db = Database::getInstance();
         $results = [];
-        $sharedImage = '';
-        $imageError = null;
-        $imageTried = false;
         $baseTopic = $topic;
+        $keyword = 'technology';
 
         foreach ($languages as $language) {
-            $jobId = $db->insert('blog_ai_jobs', [
-                'status' => 'processing',
-                'language' => $language,
-                'topic' => $topic,
-                'started_at' => date('Y-m-d H:i:s'),
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
+            $result = self::generateOne($baseTopic, $language, $authorId);
+            $results[] = $result;
 
-            try {
-                $data = self::generateText($apiKey, $model, $language, $baseTopic);
-
-                // Os idiomas seguintes cobrem o mesmo assunto do primeiro artigo
-                if ($baseTopic === '') {
-                    $baseTopic = $data['title'];
-                }
-
-                // Uma única imagem para todos os idiomas (tenta uma vez só)
-                if (!$imageTried) {
-                    $imageTried = true;
-                    $sharedImage = self::generateImage($apiKey, (string) ($data['image_search'] ?? 'technology'), $imageError);
-                }
-
-                $slug = self::uniqueSlug($db, $data['title'], $language);
-
-                $post = [
-                    'title' => $data['title'],
-                    'slug' => $slug,
-                    'excerpt' => mb_substr((string) ($data['excerpt'] ?? ''), 0, 200),
-                    'content' => $data['content'] ?? '',
-                    'image' => $sharedImage,
-                    'meta_title' => mb_substr((string) ($data['meta_title'] ?? $data['title']), 0, 70),
-                    'meta_description' => mb_substr((string) ($data['meta_description'] ?? ''), 0, 160),
-                    'meta_keywords' => mb_substr((string) ($data['keywords'] ?? ''), 0, 300),
-                    'tags' => mb_substr((string) ($data['keywords'] ?? ''), 0, 500),
-                    'status' => 'published',
-                    'is_ai_generated' => 1,
-                    'language' => $language,
-                    'published_at' => date('Y-m-d H:i:s'),
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => date('Y-m-d H:i:s'),
-                ];
-                if ($authorId) {
-                    $post['author_id'] = $authorId;
-                }
-
-                $postId = $db->insert('blog_posts', $post);
-
-                $db->update('blog_ai_jobs', [
-                    'status' => 'completed',
-                    'post_id' => $postId,
-                    'generated_title' => $data['title'],
-                    'generated_content' => $data['content'] ?? '',
-                    'generated_meta' => json_encode($data, JSON_UNESCAPED_UNICODE),
-                    'completed_at' => date('Y-m-d H:i:s'),
-                ], 'id = :id', ['id' => $jobId]);
-
-                $results[] = ['lang' => $language, 'status' => 'ok', 'title' => $data['title'], 'post_id' => $postId, 'has_image' => $sharedImage !== ''];
-            } catch (\Throwable $e) {
-                $db->update('blog_ai_jobs', [
-                    'status' => 'failed',
-                    'error_message' => $e->getMessage(),
-                    'completed_at' => date('Y-m-d H:i:s'),
-                ], 'id = :id', ['id' => $jobId]);
-                Logger::error('Blog IA falhou', ['lang' => $language, 'error' => $e->getMessage()]);
-                $results[] = ['lang' => $language, 'status' => 'error', 'message' => $e->getMessage()];
+            if ($result['status'] === 'ok' && $baseTopic === '') {
+                $baseTopic = $result['title'];
+                $keyword = $result['image_search'] ?? $keyword;
             }
         }
 
+        $imageError = null;
+        $postIds = array_column(array_filter($results, fn($r) => $r['status'] === 'ok'), 'post_id');
+        if ($postIds) {
+            $imageError = self::createCover($keyword, $postIds)['error'];
+        }
+
         return ['results' => $results, 'image_error' => $imageError];
+    }
+
+    /**
+     * Gera e publica UM post em um idioma (sem imagem).
+     *
+     * @return array<string, mixed> status ok|error, lang, title, post_id, image_search
+     */
+    public static function generateOne(string $topic, string $language, ?int $authorId = null): array
+    {
+        @set_time_limit(300);
+        @ignore_user_abort(true);
+
+        if (!isset(self::LANG_NAMES[$language])) {
+            return ['lang' => $language, 'status' => 'error', 'message' => 'Idioma inválido'];
+        }
+
+        $apiKey = Config::get('openai.api_key') ?: Config::setting('openai.api_key');
+        if (empty($apiKey)) {
+            return ['lang' => $language, 'status' => 'error', 'message' => 'API Key do OpenAI não configurada'];
+        }
+
+        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4o-mini');
+        $db = Database::getInstance();
+
+        $jobId = $db->insert('blog_ai_jobs', [
+            'status' => 'processing',
+            'language' => $language,
+            'topic' => $topic,
+            'started_at' => date('Y-m-d H:i:s'),
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        try {
+            $data = self::generateText($apiKey, $model, $language, $topic);
+
+            $post = [
+                'title' => $data['title'],
+                'slug' => self::uniqueSlug($db, $data['title'], $language),
+                'excerpt' => mb_substr((string) ($data['excerpt'] ?? ''), 0, 200),
+                'content' => $data['content'] ?? '',
+                'image' => '',
+                'meta_title' => mb_substr((string) ($data['meta_title'] ?? $data['title']), 0, 70),
+                'meta_description' => mb_substr((string) ($data['meta_description'] ?? ''), 0, 160),
+                'meta_keywords' => mb_substr((string) ($data['keywords'] ?? ''), 0, 300),
+                'tags' => mb_substr((string) ($data['keywords'] ?? ''), 0, 500),
+                'status' => 'published',
+                'is_ai_generated' => 1,
+                'language' => $language,
+                'published_at' => date('Y-m-d H:i:s'),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            if ($authorId) {
+                $post['author_id'] = $authorId;
+            }
+
+            $postId = $db->insert('blog_posts', $post);
+
+            $db->update('blog_ai_jobs', [
+                'status' => 'completed',
+                'post_id' => $postId,
+                'generated_title' => $data['title'],
+                'generated_content' => $data['content'] ?? '',
+                'generated_meta' => json_encode($data, JSON_UNESCAPED_UNICODE),
+                'completed_at' => date('Y-m-d H:i:s'),
+            ], 'id = :id', ['id' => $jobId]);
+
+            return [
+                'lang' => $language,
+                'status' => 'ok',
+                'title' => $data['title'],
+                'post_id' => $postId,
+                'image_search' => (string) ($data['image_search'] ?? 'technology'),
+            ];
+        } catch (\Throwable $e) {
+            $db->update('blog_ai_jobs', [
+                'status' => 'failed',
+                'error_message' => $e->getMessage(),
+                'completed_at' => date('Y-m-d H:i:s'),
+            ], 'id = :id', ['id' => $jobId]);
+            Logger::error('Blog IA falhou', ['lang' => $language, 'error' => $e->getMessage()]);
+
+            return ['lang' => $language, 'status' => 'error', 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Gera a capa e aplica nos posts informados.
+     *
+     * @param int[] $postIds
+     * @return array{image: string, error: ?string}
+     */
+    public static function createCover(string $keyword, array $postIds): array
+    {
+        @set_time_limit(300);
+        @ignore_user_abort(true);
+
+        $apiKey = Config::get('openai.api_key') ?: Config::setting('openai.api_key');
+        if (empty($apiKey)) {
+            return ['image' => '', 'error' => 'API Key do OpenAI não configurada'];
+        }
+
+        $error = null;
+        $image = self::generateImage($apiKey, $keyword !== '' ? $keyword : 'technology', $error);
+
+        $postIds = array_values(array_filter(array_map('intval', $postIds)));
+        if ($image !== '' && $postIds) {
+            $db = Database::getInstance();
+            foreach ($postIds as $id) {
+                $db->update('blog_posts', ['image' => $image, 'updated_at' => date('Y-m-d H:i:s')], 'id = :id AND is_ai_generated = 1', ['id' => $id]);
+            }
+        }
+
+        return ['image' => $image, 'error' => $error];
     }
 
     /**

@@ -125,6 +125,52 @@ class BlogController extends Controller
         $this->redirect('/admin/blog');
     }
 
+    /**
+     * Geração por etapas (AJAX). Cada chamada faz uma coisa só e responde em
+     * poucos segundos, para ficar abaixo do limite de 100s do Cloudflare.
+     *
+     * step=post  → gera um post (language, topic)
+     * step=cover → gera a capa e aplica nos posts (keyword, post_ids[])
+     */
+    public function generateStep(Request $request, Response $response): void
+    {
+        $this->requirePermission('blog.manage');
+
+        $step = (string) $request->input('step');
+
+        if ($step === 'post') {
+            $result = \App\Services\BlogAiGenerator::generateOne(
+                trim((string) ($request->input('topic') ?? '')),
+                (string) $request->input('language'),
+                (int) $this->getUser()['id']
+            );
+
+            if ($result['status'] !== 'ok') {
+                $this->response->error($result['message'] ?? 'Erro ao gerar post', 500);
+                return;
+            }
+
+            Logger::audit('Post IA gerado', ['post_id' => $result['post_id'], 'lang' => $result['lang']]);
+            $this->response->success($result, 'Post gerado');
+            return;
+        }
+
+        if ($step === 'cover') {
+            $postIds = (array) ($request->input('post_ids') ?? []);
+            $cover = \App\Services\BlogAiGenerator::createCover((string) ($request->input('keyword') ?? ''), $postIds);
+
+            if ($cover['image'] === '') {
+                $this->response->error($cover['error'] ?? 'Imagem não gerada', 500);
+                return;
+            }
+
+            $this->response->success($cover, 'Capa gerada');
+            return;
+        }
+
+        $this->response->error('Etapa inválida', 400);
+    }
+
     public function generateWithAi(Request $request, Response $response): void
     {
         $this->requirePermission('blog.manage');

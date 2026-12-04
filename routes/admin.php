@@ -120,6 +120,7 @@ $router->group(['prefix' => '/admin', 'middlewares' => ['AuthMiddleware', 'Admin
     $router->put('/blog/{id}', [BlogController::class, 'update']);
     $router->delete('/blog/{id}', [BlogController::class, 'destroy']);
     $router->post('/blog/ia/gerar', [BlogController::class, 'generateWithAi']);
+    $router->post('/blog/ia/passo', [BlogController::class, 'generateStep']);
     $router->get('/blog/ia/configuracoes', [BlogController::class, 'aiSettings']);
     $router->put('/blog/ia/configuracoes', [BlogController::class, 'updateAiSettings']);
 
