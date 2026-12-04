@@ -331,7 +331,8 @@ class SettingsController extends Controller
     {
         $data = [
             'api_key' => $request->input('openai_api_key') ?? '',
-            'model' => $request->input('openai_model') ?? 'gpt-4',
+            'model' => $request->input('openai_model') ?? 'gpt-4o-mini',
+            'image_model' => $request->input('openai_image_model') ?? 'gpt-image-1-mini',
             'blog_frequency' => $request->input('openai_frequency') ?? 'weekly',
             'blog_enabled' => $request->input('openai_enabled') ? '1' : '0',
             'blog_languages' => $request->input('openai_languages') ?? 'pt,en,es',
@@ -351,6 +352,7 @@ class SettingsController extends Controller
             'openai' => [
                 'api_key' => $data['api_key'],
                 'model' => $data['model'],
+                'image_model' => $data['image_model'],
                 'blog_frequency' => $data['blog_frequency'],
                 'blog_enabled' => (bool) $data['blog_enabled'],
                 'blog_languages' => array_filter(explode(',', $data['blog_languages'])),

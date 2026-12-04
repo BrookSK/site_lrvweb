@@ -327,11 +327,21 @@ $fc = $fileConfig;
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Modelo</label>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Modelo de texto</label>
+                            <?php $textModel = $fc['openai']['model'] ?? 'gpt-4o-mini'; ?>
                             <select name="openai_model" class="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                                <option value="gpt-4" <?= ($fc['openai']['model'] ?? '') === 'gpt-4' ? 'selected' : '' ?>>GPT-4</option>
-                                <option value="gpt-4o" <?= ($fc['openai']['model'] ?? '') === 'gpt-4o' ? 'selected' : '' ?>>GPT-4o</option>
-                                <option value="gpt-3.5-turbo" <?= ($fc['openai']['model'] ?? '') === 'gpt-3.5-turbo' ? 'selected' : '' ?>>GPT-3.5 Turbo</option>
+                                <option value="gpt-4o-mini" <?= $textModel === 'gpt-4o-mini' ? 'selected' : '' ?>>GPT-4o mini (barato, recomendado)</option>
+                                <option value="gpt-4.1-mini" <?= $textModel === 'gpt-4.1-mini' ? 'selected' : '' ?>>GPT-4.1 mini (barato, melhor texto)</option>
+                                <option value="gpt-4o" <?= $textModel === 'gpt-4o' ? 'selected' : '' ?>>GPT-4o (mais caro)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Modelo de imagem</label>
+                            <?php $imageModel = $fc['openai']['image_model'] ?? 'gpt-image-1-mini'; ?>
+                            <select name="openai_image_model" class="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                                <option value="gpt-image-1-mini" <?= $imageModel === 'gpt-image-1-mini' ? 'selected' : '' ?>>GPT Image 1 mini (barato, recomendado)</option>
+                                <option value="gpt-image-1" <?= $imageModel === 'gpt-image-1' ? 'selected' : '' ?>>GPT Image 1 (melhor qualidade, mais caro)</option>
+                                <option value="dall-e-3" <?= $imageModel === 'dall-e-3' ? 'selected' : '' ?>>DALL-E 3</option>
                             </select>
                         </div>
                         <div>

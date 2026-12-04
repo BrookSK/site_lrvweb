@@ -219,16 +219,15 @@ Retorne APENAS um JSON válido com essas chaves.";
             try {
                 $imgPrompt = "Create a professional, modern, visually appealing image related to: {$imageSearch}. The image should be suitable as a blog post header/cover. Style: clean, minimal, tech-oriented, with purple and dark tones. IMPORTANT: Do NOT include any text, letters, words or typography in the image. Pure visual/graphic only.";
 
+                $imageModel = Config::setting('openai.image_model') ?: Config::get('openai.image_model', 'gpt-image-1-mini');
+                $imgPayload = $imageModel === 'dall-e-3'
+                    ? ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1792x1024', 'quality' => 'standard']
+                    : ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium'];
+
                 $imgCh = curl_init('https://api.openai.com/v1/images/generations');
                 curl_setopt_array($imgCh, [
                     CURLOPT_POST => true,
-                    CURLOPT_POSTFIELDS => json_encode([
-                        'model' => 'gpt-image-1',
-                        'prompt' => $imgPrompt,
-                        'n' => 1,
-                        'size' => '1536x1024',
-                        'quality' => 'medium',
-                    ]),
+                    CURLOPT_POSTFIELDS => json_encode($imgPayload),
                     CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer {$apiKey}"],
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_TIMEOUT => 120,
@@ -252,6 +251,8 @@ Retorne APENAS um JSON válido com essas chaves.";
                             $imageUrl = '/assets/img/blog/' . $imgFilename;
                         }
                     }
+                } else {
+                    Logger::warning('Geração de imagem IA falhou', ['model' => $imageModel, 'http' => $imgHttpCode, 'response' => mb_substr((string) $imgResponse, 0, 300)]);
                 }
             } catch (\Throwable $imgErr) {
                 Logger::warning('Geração de imagem IA falhou', ['error' => $imgErr->getMessage()]);

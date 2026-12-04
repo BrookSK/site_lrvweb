@@ -51,7 +51,8 @@ return [
     // === OPENAI (Blog com IA) ===
     'openai' => [
         'api_key' => '',
-        'model' => 'gpt-4o',
+        'model' => 'gpt-4o-mini',            // texto (barato e bom)
+        'image_model' => 'gpt-image-1-mini', // imagem (barato e bom)
         'blog_frequency' => 'weekly', // daily, weekly
         'blog_enabled' => false,
         'blog_languages' => ['pt', 'en', 'es'],

@@ -85,7 +85,7 @@ class PageController extends Controller
         // Executa geração
         $languages = Config::setting('openai.blog_languages') ?: implode(',', Config::get('openai.blog_languages', ['pt']));
         $langArray = array_filter(explode(',', $languages));
-        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4');
+        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4o-mini');
         $db = Database::getInstance();
         $results = [];
 
@@ -152,10 +152,14 @@ Retorne APENAS um JSON válido com essas chaves.";
 
                 try {
                     $imgPrompt = "Create a professional, modern image related to: {$imgSearch}. Style: clean, minimal, tech-oriented, purple and dark tones. Do NOT include any text, letters or words in the image.";
+                    $imageModel = Config::setting('openai.image_model') ?: Config::get('openai.image_model', 'gpt-image-1-mini');
+                    $imgPayload = $imageModel === 'dall-e-3'
+                        ? ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1792x1024', 'quality' => 'standard']
+                        : ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium'];
                     $imgCh = curl_init('https://api.openai.com/v1/images/generations');
                     curl_setopt_array($imgCh, [
                         CURLOPT_POST => true,
-                        CURLOPT_POSTFIELDS => json_encode(['model' => 'gpt-image-1', 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium']),
+                        CURLOPT_POSTFIELDS => json_encode($imgPayload),
                         CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer {$apiKey}"],
                         CURLOPT_RETURNTRANSFER => true,
                         CURLOPT_TIMEOUT => 120,
