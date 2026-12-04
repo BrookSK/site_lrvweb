@@ -36,6 +36,7 @@
         </div>
         <div>
             <select name="language" class="px-4 py-2.5 bg-gray-900 border border-gray-700 rounded-lg text-white text-sm">
+                <option value="all" selected>Todos (PT + EN + ES)</option>
                 <option value="pt">Português</option>
                 <option value="en">English</option>
                 <option value="es">Español</option>
@@ -57,7 +58,7 @@
         </div>
         <div class="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg">
             <span class="text-purple-400 font-bold text-lg">2</span>
-            <div><p class="text-gray-200 font-medium">Imagem automática</p><p class="text-gray-500 text-xs mt-0.5">Busca uma imagem relevante no Unsplash baseada nas palavras-chave do artigo.</p></div>
+            <div><p class="text-gray-200 font-medium">Imagem automática</p><p class="text-gray-500 text-xs mt-0.5">Gera uma capa com IA (modelo de imagem das configurações), usada nos posts de todos os idiomas.</p></div>
         </div>
         <div class="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg">
             <span class="text-purple-400 font-bold text-lg">3</span>

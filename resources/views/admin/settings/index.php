@@ -323,7 +323,8 @@ $fc = $fileConfig;
                     </label>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">API Key (OpenAI)</label>
-                        <input type="password" name="openai_api_key" value="<?= htmlspecialchars($fc['openai']['api_key'] ?? '') ?>" class="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" placeholder="sk-...">
+                        <?php $savedKey = (string) ($fc['openai']['api_key'] ?? ''); ?>
+                        <input type="password" name="openai_api_key" value="" autocomplete="off" class="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" placeholder="<?= $savedKey !== '' ? 'Chave salva (termina em ' . htmlspecialchars(substr($savedKey, -4)) . '). Deixe vazio para manter.' : 'sk-...' ?>">
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>

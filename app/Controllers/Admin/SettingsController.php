@@ -45,6 +45,7 @@ class SettingsController extends Controller
 
         // Carrega configurações do arquivo
         $fileConfig = Config::all();
+        $fileConfig['openai'] = $this->openAiSettings($fileConfig['openai'] ?? []);
 
         // Carrega configurações do banco (editáveis)
         $db = Database::getInstance();
@@ -330,7 +331,6 @@ class SettingsController extends Controller
     private function saveOpenAiConfig(Request $request): void
     {
         $data = [
-            'api_key' => $request->input('openai_api_key') ?? '',
             'model' => $request->input('openai_model') ?? 'gpt-4o-mini',
             'image_model' => $request->input('openai_image_model') ?? 'gpt-image-1-mini',
             'blog_frequency' => $request->input('openai_frequency') ?? 'weekly',
@@ -338,26 +338,50 @@ class SettingsController extends Controller
             'blog_languages' => $request->input('openai_languages') ?? 'pt,en,es',
         ];
 
-        // Salva no banco (sempre funciona)
+        // A chave só é gravada quando preenchida (campo vazio mantém a atual)
+        $apiKey = trim((string) ($request->input('openai_api_key') ?? ''));
+        if ($apiKey !== '') {
+            $data['api_key'] = $apiKey;
+        }
+
+        // Tudo fica só no banco. O config/app.php é versionado no git e um
+        // "git pull" apagaria a chave e o estado da geração automática.
         foreach ($data as $key => $value) {
             Config::setSetting('openai', $key, $value);
         }
 
-        // Salva posts por semana
         $postsPerWeek = $request->input('openai_posts_per_week') ?? '3';
         Config::setSetting('openai', 'blog_posts_per_week', $postsPerWeek);
+    }
 
-        // Tenta salvar no arquivo também
-        Config::saveToFile([
-            'openai' => [
-                'api_key' => $data['api_key'],
-                'model' => $data['model'],
-                'image_model' => $data['image_model'],
-                'blog_frequency' => $data['blog_frequency'],
-                'blog_enabled' => (bool) $data['blog_enabled'],
-                'blog_languages' => array_filter(explode(',', $data['blog_languages'])),
-            ],
-        ]);
+    /**
+     * Valores da aba OpenAI com o banco como fonte principal.
+     * Se o banco ainda não tem um valor que existe no arquivo, copia para o banco (migração única).
+     */
+    private function openAiSettings(array $fileOpenai): array
+    {
+        $openai = $fileOpenai;
+
+        foreach (['api_key', 'model', 'image_model', 'blog_frequency', 'blog_enabled', 'blog_languages'] as $key) {
+            $dbValue = Config::setting("openai.{$key}");
+
+            if ($dbValue !== null && $dbValue !== '') {
+                $openai[$key] = match ($key) {
+                    'blog_enabled' => in_array((string) $dbValue, ['1', 'true'], true),
+                    'blog_languages' => array_filter(explode(',', (string) $dbValue)),
+                    default => $dbValue,
+                };
+                continue;
+            }
+
+            $fileValue = $fileOpenai[$key] ?? null;
+            if (!empty($fileValue)) {
+                $stored = is_array($fileValue) ? implode(',', $fileValue) : ($fileValue === true ? '1' : (string) $fileValue);
+                Config::setSetting('openai', $key, $stored);
+            }
+        }
+
+        return $openai;
     }
 
     private function saveBackupConfig(Request $request): void

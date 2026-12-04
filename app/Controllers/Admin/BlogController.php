@@ -136,182 +136,28 @@ class BlogController extends Controller
             return;
         }
 
-        $language = $request->input('language') ?? 'pt';
-        $topic = $request->input('topic') ?? '';
-        $model = Config::setting('openai.model') ?: Config::get('openai.model', 'gpt-4o');
+        $language = $request->input('language') ?? 'all';
+        $languages = $language === 'all' ? ['pt', 'en', 'es'] : [$language];
+        $topic = trim((string) ($request->input('topic') ?? ''));
 
-        $db = Database::getInstance();
+        $generated = \App\Services\BlogAiGenerator::generate($topic, $languages, (int) $this->getUser()['id']);
 
-        // Registra job
-        $jobId = $db->insert('blog_ai_jobs', [
-            'status' => 'processing',
-            'language' => $language,
-            'topic' => $topic,
-            'started_at' => date('Y-m-d H:i:s'),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
+        $ok = array_filter($generated['results'], fn($r) => $r['status'] === 'ok');
+        $failed = array_filter($generated['results'], fn($r) => $r['status'] !== 'ok');
 
-        try {
-            $langNames = ['pt' => 'Português Brasileiro', 'en' => 'English', 'es' => 'Español'];
-            $langName = $langNames[$language] ?? 'Português Brasileiro';
-
-            $topicInstruction = $topic ? "O tema DEVE ser: {$topic}." : "Escolha um tema relevante sobre desenvolvimento web, hospedagem de sites, marketing digital ou tecnologia para negócios.";
-
-            $prompt = "Gere um artigo de blog profissional. {$topicInstruction}
-O artigo deve ser em {$langName}, ter entre 800-1200 palavras e incluir:
-- title: Título atrativo (max 70 caracteres)
-- excerpt: Resumo curto (max 160 caracteres)
-- content: Conteúdo completo em HTML com tags <h2>, <h3>, <p>, <ul>, <li>, <strong>. NÃO use <h1>.
-- meta_description: Meta description para SEO (max 155 caracteres)
-- keywords: 5 palavras-chave separadas por vírgula
-- image_search: Uma palavra-chave em inglês para buscar imagem (ex: 'web hosting', 'coding', 'cloud server')
-
-Retorne APENAS um JSON válido com essas chaves.";
-
-            // Chama OpenAI
-            $ch = curl_init('https://api.openai.com/v1/chat/completions');
-            curl_setopt_array($ch, [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => json_encode([
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => 'Você é um redator especialista em marketing digital e tecnologia. Sempre responda em JSON válido.'],
-                        ['role' => 'user', 'content' => $prompt],
-                    ],
-                    'temperature' => 0.7,
-                    'max_tokens' => 3000,
-                ]),
-                CURLOPT_HTTPHEADER => [
-                    'Content-Type: application/json',
-                    "Authorization: Bearer {$apiKey}",
-                ],
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT => 90,
-            ]);
-
-            $aiResponse = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($httpCode !== 200 || !$aiResponse) {
-                $err = json_decode((string) $aiResponse, true); throw new \RuntimeException("OpenAI API error (HTTP {$httpCode}): " . ($err['error']['message'] ?? 'sem detalhes'));
+        if ($ok) {
+            $titles = array_map(fn($r) => strtoupper($r['lang']) . ': "' . $r['title'] . '"', $ok);
+            $message = count($ok) . ' post(s) gerado(s) — ' . implode(' | ', $titles);
+            if ($generated['image_error']) {
+                $message .= ' — Imagem NÃO gerada: ' . $generated['image_error'];
             }
-
-            $result = json_decode($aiResponse, true);
-            $content = $result['choices'][0]['message']['content'] ?? '';
-
-            // Tenta parsear JSON (remove possíveis ```json wrappers)
-            $content = preg_replace('/^```json\s*|\s*```$/m', '', trim($content));
-            $data = json_decode($content, true);
-
-            if (!$data || !isset($data['title'])) {
-                throw new \RuntimeException('Formato de resposta inválido da IA');
+            if ($failed) {
+                $message .= ' — Falhou: ' . implode('; ', array_map(fn($r) => strtoupper($r['lang']) . ' (' . ($r['message'] ?? 'erro') . ')', $failed));
             }
-
-            // Gera imagem com OpenAI (gpt-image-1)
-            $imageUrl = '';
-            $imageSearch = $data['image_search'] ?? $data['keywords'] ?? 'technology';
-            $imgDir = ROOT_PATH . '/public/assets/img/blog/';
-            if (!is_dir($imgDir)) mkdir($imgDir, 0755, true);
-            $imgFilename = 'ai_' . time() . '_' . uniqid() . '.png';
-            $imgPath = $imgDir . $imgFilename;
-
-            try {
-                $imgPrompt = "Create a professional, modern, visually appealing image related to: {$imageSearch}. The image should be suitable as a blog post header/cover. Style: clean, minimal, tech-oriented, with purple and dark tones. IMPORTANT: Do NOT include any text, letters, words or typography in the image. Pure visual/graphic only.";
-
-                $imageModel = Config::setting('openai.image_model') ?: Config::get('openai.image_model', 'gpt-image-1-mini');
-                $imgPayload = $imageModel === 'dall-e-3'
-                    ? ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1792x1024', 'quality' => 'standard']
-                    : ['model' => $imageModel, 'prompt' => $imgPrompt, 'n' => 1, 'size' => '1536x1024', 'quality' => 'medium'];
-
-                $imgCh = curl_init('https://api.openai.com/v1/images/generations');
-                curl_setopt_array($imgCh, [
-                    CURLOPT_POST => true,
-                    CURLOPT_POSTFIELDS => json_encode($imgPayload),
-                    CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Authorization: Bearer {$apiKey}"],
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 120,
-                ]);
-                $imgResponse = curl_exec($imgCh);
-                $imgHttpCode = curl_getinfo($imgCh, CURLINFO_HTTP_CODE);
-                curl_close($imgCh);
-
-                if ($imgHttpCode === 200) {
-                    $imgResult = json_decode($imgResponse, true);
-                    $imgB64 = $imgResult['data'][0]['b64_json'] ?? null;
-                    $imgUrlRemote = $imgResult['data'][0]['url'] ?? null;
-
-                    if ($imgB64) {
-                        file_put_contents($imgPath, base64_decode($imgB64));
-                        $imageUrl = '/assets/img/blog/' . $imgFilename;
-                    } elseif ($imgUrlRemote) {
-                        $imgData = @file_get_contents($imgUrlRemote);
-                        if ($imgData && strlen($imgData) > 1000) {
-                            file_put_contents($imgPath, $imgData);
-                            $imageUrl = '/assets/img/blog/' . $imgFilename;
-                        }
-                    }
-                } else {
-                    Logger::warning('Geração de imagem IA falhou', ['model' => $imageModel, 'http' => $imgHttpCode, 'response' => mb_substr((string) $imgResponse, 0, 300)]);
-                }
-            } catch (\Throwable $imgErr) {
-                Logger::warning('Geração de imagem IA falhou', ['error' => $imgErr->getMessage()]);
-            }
-
-            // Cria slug
-            $slug = mb_strtolower($data['title']);
-            $slug = preg_replace('/[áàãâä]/u', 'a', $slug);
-            $slug = preg_replace('/[éèêë]/u', 'e', $slug);
-            $slug = preg_replace('/[íìîï]/u', 'i', $slug);
-            $slug = preg_replace('/[óòõôö]/u', 'o', $slug);
-            $slug = preg_replace('/[úùûü]/u', 'u', $slug);
-            $slug = preg_replace('/[ç]/u', 'c', $slug);
-            $slug = preg_replace('/[ñ]/u', 'n', $slug);
-            $slug = preg_replace('/[^a-z0-9\s-]/', '', $slug);
-            $slug = preg_replace('/[\s-]+/', '-', $slug);
-            $slug = trim($slug, '-') . '-' . date('Ymd');
-
-            // Insere o post
-            $postId = $db->insert('blog_posts', [
-                'title' => $data['title'],
-                'slug' => $slug,
-                'excerpt' => $data['excerpt'] ?? '',
-                'content' => $data['content'] ?? '',
-                'image' => $imageUrl,
-                'meta_title' => $data['title'],
-                'meta_description' => $data['meta_description'] ?? '',
-                'meta_keywords' => $data['keywords'] ?? '',
-                'tags' => $data['keywords'] ?? '',
-                'status' => 'published',
-                'is_ai_generated' => 1,
-                'language' => $language,
-                'author_id' => $this->getUser()['id'],
-                'published_at' => date('Y-m-d H:i:s'),
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-
-            // Atualiza job como concluído
-            $db->update('blog_ai_jobs', [
-                'status' => 'completed',
-                'post_id' => $postId,
-                'generated_title' => $data['title'],
-                'generated_content' => $data['content'],
-                'generated_meta' => json_encode($data),
-                'completed_at' => date('Y-m-d H:i:s'),
-            ], 'id = :id', ['id' => $jobId]);
-
-            Logger::audit('Post IA gerado', ['post_id' => $postId, 'title' => $data['title']]);
-            $this->session->flash('success', 'Post gerado com sucesso! "' . $data['title'] . '"');
-        } catch (\Throwable $e) {
-            $db->update('blog_ai_jobs', [
-                'status' => 'failed',
-                'error_message' => $e->getMessage(),
-                'completed_at' => date('Y-m-d H:i:s'),
-            ], 'id = :id', ['id' => $jobId]);
-
-            Logger::error('Blog IA falhou', ['error' => $e->getMessage()]);
-            $this->session->flash('error', 'Erro ao gerar post: ' . $e->getMessage());
+            $this->session->flash($generated['image_error'] || $failed ? 'error' : 'success', $message);
+            Logger::audit('Posts IA gerados', ['posts' => array_column($ok, 'post_id')]);
+        } else {
+            $this->session->flash('error', 'Erro ao gerar post: ' . implode('; ', array_map(fn($r) => strtoupper($r['lang']) . ' ' . ($r['message'] ?? 'erro'), $failed)));
         }
 
         $this->redirect('/admin/blog/ia/configuracoes');
