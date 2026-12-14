@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Site;
 
+use App\Services\ContactMessageStore;
 use Core\Controller;
 use Core\Logger;
 use Core\Request;
@@ -28,6 +29,23 @@ class ContactController extends Controller
             'subject' => 'required|max:200',
             'message' => 'required|max:2000',
         ]);
+
+        // Grava o envio no banco antes do e-mail, para nada se perder se o SMTP falhar
+        $messageId = null;
+        try {
+            $messageId = ContactMessageStore::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'subject' => $data['subject'],
+                'message' => $data['message'],
+                'locale' => \Core\I18n::getLocale(),
+                'ip_address' => $request->getIp(),
+                'user_agent' => $request->getUserAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            Logger::error('Falha ao gravar mensagem de contato no banco', ['error' => $e->getMessage()]);
+        }
 
         // Envia e-mail via PHPMailer
         try {
@@ -154,8 +172,17 @@ Para responder, basta clicar em "Responder" — irá direto para ' . htmlspecial
 
             $mail->send();
             Logger::info('E-mail de contato enviado', ['from' => $data['email'], 'subject' => $data['subject']]);
+            if ($messageId) {
+                ContactMessageStore::setEmailStatus($messageId, 'sent');
+            }
         } catch (\Throwable $e) {
             Logger::error('Falha ao enviar e-mail de contato', ['error' => $e->getMessage()]);
+            if ($messageId) {
+                try {
+                    ContactMessageStore::setEmailStatus($messageId, 'failed', mb_substr($e->getMessage(), 0, 1000));
+                } catch (\Throwable) {
+                }
+            }
             // Não bloqueia o usuário — só loga o erro
         }
 

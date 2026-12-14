@@ -17,9 +17,25 @@
                 <?php if ($success = \Core\Session::getInstance()->getFlash('success')): ?>
                     <div class="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm flex items-center gap-3">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        <?= htmlspecialchars($success) ?>
+                        <span class="flex-1"><?= htmlspecialchars($success) ?></span>
+                    </div>
+                    <div class="mb-6 p-4 bg-green-500/5 border border-green-500/20 rounded-xl flex flex-col sm:flex-row items-center gap-4">
+                        <p class="text-sm text-gray-300 flex-1"><?= \Core\I18n::get('wa_after_send') ?></p>
+                        <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_quote')]) ?>
                     </div>
                 <?php endif; ?>
+
+                <!-- Atalho para o WhatsApp -->
+                <div class="mb-6 p-5 rounded-2xl border border-green-500/30 bg-gradient-to-r from-green-600/15 to-green-500/5 flex flex-col md:flex-row items-center gap-5 text-center md:text-left">
+                    <div class="w-12 h-12 flex-shrink-0 bg-green-500 rounded-xl flex items-center justify-center shadow-lg shadow-green-500/30">
+                        <?= \Core\View::component('site/whatsapp-icon', ['class' => 'w-7 h-7 text-white']) ?>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-white"><?= \Core\I18n::get('wa_contact_title') ?></h3>
+                        <p class="text-sm text-gray-400 mt-1"><?= \Core\I18n::get('wa_contact_desc') ?></p>
+                    </div>
+                    <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_quote')]) ?>
+                </div>
 
                 <div class="card-premium">
                     <form action="/<?= $locale ?>/contato" method="POST" class="space-y-6">
@@ -81,7 +97,7 @@
                             <div class="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center"><i data-lucide="phone" class="w-5 h-5 text-green-400"></i></div>
                             <div>
                                 <p class="text-xs text-gray-500">WhatsApp</p>
-                                <a href="https://wa.me/5517988093160" target="_blank" class="text-sm text-white hover:text-purple-400 transition">(17) 98809-3160</a>
+                                <a href="<?= htmlspecialchars(\Core\View::whatsappUrl()) ?>" target="_blank" rel="noopener" class="text-sm text-white hover:text-green-400 transition">(17) 98809-3160</a>
                             </div>
                         </div>
                     </div>

@@ -276,4 +276,21 @@ return [
     'cond_6' => 'Prazo de ativação: até 6 dias úteis.',
     'cond_7' => 'Backup ativado em até 4 dias úteis adicionais.',
     'cond_8' => 'Cancelamento: comunicar com 60 dias de antecedência.',
+
+    // WhatsApp (CTAs)
+    'wa_btn' => 'Chamar no WhatsApp',
+    'wa_talk_now' => 'Fale conosco no WhatsApp',
+    'wa_online' => 'Online agora',
+    'wa_msg_default' => 'Olá! Vim pelo site da LRV Web e gostaria de mais informações.',
+    'wa_msg_quote' => 'Olá! Vim pelo site da LRV Web e gostaria de solicitar um orçamento.',
+    'wa_msg_service' => 'Olá! Vim pelo site da LRV Web e tenho interesse no serviço: :service',
+    'wa_msg_hosting' => 'Olá! Vim pelo site da LRV Web e quero saber mais sobre a hospedagem.',
+    'wa_msg_portfolio' => 'Olá! Vi o projeto ":project" no portfólio da LRV Web e quero algo parecido.',
+    'wa_msg_blog' => 'Olá! Li o artigo ":post" no blog da LRV Web e gostaria de conversar.',
+    'wa_banner_badge' => 'Atendimento rápido',
+    'wa_banner_title' => 'Prefere conversar agora? Chama a gente no WhatsApp!',
+    'wa_banner_desc' => 'Tire dúvidas, peça um orçamento ou fale com um especialista. Resposta rápida, sem compromisso.',
+    'wa_contact_title' => 'Quer uma resposta mais rápida?',
+    'wa_contact_desc' => 'Fale direto com a nossa equipe pelo WhatsApp — normalmente respondemos em poucos minutos.',
+    'wa_after_send' => 'Quer agilizar? Chame a gente também no WhatsApp.',
 ];

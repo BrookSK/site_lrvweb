@@ -1,4 +1,8 @@
-<?php $locale = \Core\I18n::getLocale(); ?>
+<?php
+$locale = \Core\I18n::getLocale();
+$waBlogMsg = \Core\I18n::get('wa_msg_blog', ['post' => $post['title'] ?? '']);
+\Core\View::share('wa_message', $waBlogMsg);
+?>
 
 <article class="section-dark py-16">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,6 +48,15 @@
             </div>
         </div>
         <?php endif; ?>
+
+        <!-- CTA WhatsApp -->
+        <div class="mt-12 p-6 md:p-8 rounded-2xl border border-green-500/20 bg-green-500/5 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
+            <div class="flex-1">
+                <h3 class="text-xl font-bold text-white"><?= \Core\I18n::get('wa_contact_title') ?></h3>
+                <p class="text-sm text-gray-300 mt-2"><?= \Core\I18n::get('wa_contact_desc') ?></p>
+            </div>
+            <?= \Core\View::component('site/whatsapp-button', ['message' => $waBlogMsg]) ?>
+        </div>
 
         <!-- Relacionados -->
         <?php if (!empty($related)): ?>

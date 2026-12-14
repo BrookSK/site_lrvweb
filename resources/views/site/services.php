@@ -37,7 +37,10 @@
                     <li class="flex items-center gap-2 text-sm text-gray-300"><svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= $feature ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <a href="/<?= $locale ?>/contato" class="btn-outline w-full justify-center"><?= \Core\I18n::get('request_quote') ?></a>
+                <div class="space-y-3">
+                    <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_service', ['service' => strip_tags((string) $s[1])]), 'class' => 'w-full']) ?>
+                    <a href="/<?= $locale ?>/contato" class="btn-outline w-full justify-center"><?= \Core\I18n::get('request_quote') ?></a>
+                </div>
             </div>
             <?php endforeach; ?>
         </div>
@@ -111,9 +114,12 @@
     <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
         <h2 class="text-3xl font-bold mb-4" data-animate="fade-up"><?= \Core\I18n::get('services_unique') ?></h2>
         <p class="text-gray-300 mb-8 text-lg" data-animate="fade-up" data-delay="100"><?= \Core\I18n::get('services_unique_desc') ?></p>
-        <a href="/<?= $locale ?>/contato" class="btn-primary text-base px-10" data-animate="fade-up" data-delay="200">
-            <?= \Core\I18n::get('request_custom_quote') ?>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-        </a>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-animate="fade-up" data-delay="200">
+            <a href="/<?= $locale ?>/contato" class="btn-primary text-base px-10">
+                <?= \Core\I18n::get('request_custom_quote') ?>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_quote'), 'class' => 'text-base px-10']) ?>
+        </div>
     </div>
 </section>

@@ -48,7 +48,10 @@
             <div class="text-center py-20">
                 <span class="text-5xl block mb-4">🎨</span>
                 <p class="text-gray-400 text-lg"><?= \Core\I18n::get('portfolio_empty') ?></p>
-                <a href="/<?= $locale ?>/contato" class="btn-primary mt-6 inline-flex"><?= \Core\I18n::get('request_quote') ?></a>
+                <div class="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="/<?= $locale ?>/contato" class="btn-primary"><?= \Core\I18n::get('request_quote') ?></a>
+                    <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_quote')]) ?>
+                </div>
             </div>
         <?php endif; ?>
     </div>

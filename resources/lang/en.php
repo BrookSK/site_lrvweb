@@ -276,4 +276,21 @@ return [
     'cond_6' => 'Activation time: up to 6 business days.',
     'cond_7' => 'Backup activated within 4 additional business days.',
     'cond_8' => 'Cancellation: notify 60 days in advance.',
+
+    // WhatsApp (CTAs)
+    'wa_btn' => 'Chat on WhatsApp',
+    'wa_talk_now' => 'Talk to us on WhatsApp',
+    'wa_online' => 'Online now',
+    'wa_msg_default' => 'Hi! I found you through the LRV Web website and would like more information.',
+    'wa_msg_quote' => 'Hi! I found you through the LRV Web website and would like to request a quote.',
+    'wa_msg_service' => 'Hi! I found you through the LRV Web website and I am interested in: :service',
+    'wa_msg_hosting' => 'Hi! I found you through the LRV Web website and want to know more about hosting.',
+    'wa_msg_portfolio' => 'Hi! I saw the ":project" project in the LRV Web portfolio and want something similar.',
+    'wa_msg_blog' => 'Hi! I read the article ":post" on the LRV Web blog and would like to talk.',
+    'wa_banner_badge' => 'Fast support',
+    'wa_banner_title' => 'Rather talk right now? Message us on WhatsApp!',
+    'wa_banner_desc' => 'Ask questions, request a quote or talk to a specialist. Fast reply, no commitment.',
+    'wa_contact_title' => 'Want a faster reply?',
+    'wa_contact_desc' => 'Talk directly to our team on WhatsApp — we usually reply within minutes.',
+    'wa_after_send' => 'Want to speed things up? Message us on WhatsApp too.',
 ];

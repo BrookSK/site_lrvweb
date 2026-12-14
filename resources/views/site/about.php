@@ -107,9 +107,12 @@
     <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
         <h2 class="text-3xl md:text-4xl font-bold mb-6" data-animate="fade-up"><?= \Core\I18n::get('about_cta_title') ?></h2>
         <p class="text-gray-300 mb-8 text-lg" data-animate="fade-up" data-delay="100"><?= \Core\I18n::get('about_cta_desc') ?></p>
-        <a href="/<?= $locale ?>/contato" class="btn-primary text-lg px-10" data-animate="fade-up" data-delay="200">
-            <?= \Core\I18n::get('about_cta_btn') ?>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-        </a>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-animate="fade-up" data-delay="200">
+            <a href="/<?= $locale ?>/contato" class="btn-primary text-lg px-10">
+                <?= \Core\I18n::get('about_cta_btn') ?>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <?= \Core\View::component('site/whatsapp-button', ['class' => 'text-lg px-10']) ?>
+        </div>
     </div>
 </section>

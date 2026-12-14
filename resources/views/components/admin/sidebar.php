@@ -24,6 +24,7 @@
             ['icon' => 'pen-tool', 'label' => 'Blog', 'url' => '/admin/blog', 'permission' => 'blog.view'],
             ['icon' => 'layout', 'label' => 'Páginas', 'url' => '/admin/paginas', 'permission' => 'settings.manage'],
             ['icon' => 'settings', 'label' => 'Configurações', 'url' => '/admin/configuracoes', 'permission' => 'settings.view'],
+            ['icon' => 'inbox', 'label' => 'Mensagens do Site', 'url' => '/admin/mensagens', 'permission' => 'settings.view', 'badge' => \App\Services\ContactMessageStore::unreadCount()],
             ['icon' => 'mail', 'label' => 'Newsletter', 'url' => '/admin/newsletter', 'permission' => 'settings.view'],
         ];
 
@@ -40,6 +41,9 @@
             <a href="<?= $item['url'] ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition <?= $activeClass ?>">
                 <i data-lucide="<?= $item['icon'] ?>" class="w-5 h-5"></i>
                 <span><?= $item['label'] ?></span>
+                <?php if (!empty($item['badge'])): ?>
+                    <span class="ml-auto min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-semibold text-center"><?= (int) $item['badge'] ?></span>
+                <?php endif; ?>
             </a>
         <?php endforeach; ?>
 

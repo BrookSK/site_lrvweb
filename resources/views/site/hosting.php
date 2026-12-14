@@ -1,4 +1,8 @@
-<?php $locale = \Core\I18n::getLocale(); ?>
+<?php
+$locale = \Core\I18n::getLocale();
+$waHostingMsg = \Core\I18n::get('wa_msg_hosting');
+\Core\View::share('wa_message', $waHostingMsg);
+?>
 
 <!-- HERO -->
 <section class="hero-gradient py-28 relative">
@@ -11,6 +15,7 @@
         <p class="text-gray-300 mt-5 max-w-2xl mx-auto text-lg animate-fade-up delay-200"><?= \Core\I18n::get('hosting_subtitle') ?></p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8 animate-fade-up delay-300">
             <a href="#planos" class="btn-primary"><?= \Core\I18n::get('hosting_see_plans') ?></a>
+            <?= \Core\View::component('site/whatsapp-button', ['message' => $waHostingMsg]) ?>
             <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-outline"><?= \Core\I18n::get('hosting_talk_consultant') ?></a>
         </div>
     </div>
@@ -90,7 +95,10 @@
                     <span class="text-2xl font-bold text-white"><?= \Core\I18n::get('plan_consult') ?></span>
                 </div>
                 <p class="text-gray-400 text-sm leading-relaxed mb-8 flex-1"><?= \Core\I18n::get('hosting_custom_desc') ?></p>
-                <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-outline w-full justify-center"><?= \Core\I18n::get('hosting_talk_consultant') ?></a>
+                <div class="space-y-3">
+                    <?= \Core\View::component('site/whatsapp-button', ['message' => $waHostingMsg, 'class' => 'w-full']) ?>
+                    <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-outline w-full justify-center"><?= \Core\I18n::get('hosting_talk_consultant') ?></a>
+                </div>
             </div>
         </div>
 
@@ -139,6 +147,7 @@
         <p class="text-gray-300 mb-8 text-lg" data-animate="fade-up" data-delay="100"><?= \Core\I18n::get('hosting_activate_desc') ?></p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center" data-animate="fade-up" data-delay="200">
             <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-primary">Solicitar Proposta</a>
+            <?= \Core\View::component('site/whatsapp-button', ['message' => $waHostingMsg]) ?>
             <a href="https://cloud.lrvweb.com.br" target="_blank" class="btn-outline">Acessar LRV Cloud</a>
         </div>
     </div>

@@ -166,6 +166,13 @@ $router->group(['prefix' => '/admin', 'middlewares' => ['AuthMiddleware', 'Admin
     $router->get('/newsletter', [\App\Controllers\Admin\NewsletterController::class, 'index']);
     $router->delete('/newsletter/{id}', [\App\Controllers\Admin\NewsletterController::class, 'destroy']);
 
+    // Mensagens do formulário de contato
+    $router->get('/mensagens', [\App\Controllers\Admin\ContactMessageController::class, 'index']);
+    $router->put('/mensagens/marcar-todas-lidas', [\App\Controllers\Admin\ContactMessageController::class, 'markAllRead']);
+    $router->get('/mensagens/{id}', [\App\Controllers\Admin\ContactMessageController::class, 'show']);
+    $router->put('/mensagens/{id}/lida', [\App\Controllers\Admin\ContactMessageController::class, 'toggleRead']);
+    $router->delete('/mensagens/{id}', [\App\Controllers\Admin\ContactMessageController::class, 'destroy']);
+
     // Cache
     $router->post('/cache/limpar', [SettingsController::class, 'clearCache']);
 

@@ -119,7 +119,7 @@ function renderOptions() {
 
 function handleAnswer(opt, index) {
     if (opt.a === 'whatsapp') {
-        window.open('https://wa.me/5517988093160?text=Olá, vim pelo site e gostaria de mais informações', '_blank');
+        window.open(<?= json_encode(\Core\View::whatsappUrl()) ?>, '_blank');
         return;
     }
 

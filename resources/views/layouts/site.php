@@ -198,8 +198,33 @@
             transform: translateY(-2px) !important;
             box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3) !important;
         }
+        .btn-whatsapp {
+            background-image: linear-gradient(135deg, #22c55e, #16a34a) !important;
+            color: #fff !important;
+            padding: 0.875rem 2rem !important;
+            border-radius: 0.75rem !important;
+            font-weight: 600 !important;
+            font-size: 0.9375rem !important;
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.5rem !important;
+            white-space: nowrap !important;
+            text-decoration: none !important;
+            border: none !important;
+            cursor: pointer !important;
+            transition: all 0.3s !important;
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.25);
+        }
+        .btn-whatsapp:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.45) !important;
+            background-image: linear-gradient(135deg, #4ade80, #22c55e) !important;
+        }
         .btn-primary svg,
-        .btn-outline svg {
+        .btn-outline svg,
+        .btn-whatsapp svg {
             flex-shrink: 0 !important;
             width: 1.125rem !important;
             height: 1.125rem !important;
@@ -232,6 +257,7 @@
         <?= $content ?>
     </main>
 
+    <?php echo \Core\View::component('site/whatsapp-banner') ?>
     <?php echo \Core\View::component('site/footer', $data ?? []) ?>
     <?php echo \Core\View::component('site/whatsapp-float') ?>
     <?php echo \Core\View::component('site/chatbot') ?>

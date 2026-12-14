@@ -1,4 +1,8 @@
-<?php $locale = \Core\I18n::getLocale(); ?>
+<?php
+$locale = \Core\I18n::getLocale();
+$waPortfolioMsg = \Core\I18n::get('wa_msg_portfolio', ['project' => $portfolio['title'] ?? '']);
+\Core\View::share('wa_message', $waPortfolioMsg);
+?>
 
 <!-- HERO -->
 <section class="hero-gradient py-20 relative">
@@ -81,6 +85,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
             <?php endif; ?>
+            <?= \Core\View::component('site/whatsapp-button', ['message' => $waPortfolioMsg]) ?>
             <a href="/<?= $locale ?>/contato" class="btn-outline">
                 Quer algo similar? Fale conosco
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>

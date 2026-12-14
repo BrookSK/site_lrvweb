@@ -103,6 +103,21 @@ class View
     }
 
     /**
+     * Link do WhatsApp da empresa (número de Configurações > Geral, com fallback).
+     * Sem mensagem, usa a saudação padrão do idioma atual.
+     */
+    public static function whatsappUrl(?string $message = null): string
+    {
+        $number = preg_replace('/\D/', '', (string) Config::setting('general.site_whatsapp', '')) ?: '5517988093160';
+        if (strlen($number) <= 11) {
+            $number = '55' . $number;
+        }
+        $message ??= I18n::get('wa_msg_default');
+
+        return 'https://wa.me/' . $number . ($message !== '' ? '?text=' . rawurlencode($message) : '');
+    }
+
+    /**
      * Helper para URL
      */
     public static function url(string $path = ''): string

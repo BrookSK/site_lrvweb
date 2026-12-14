@@ -1,4 +1,8 @@
-<?php $locale = \Core\I18n::getLocale(); ?>
+<?php
+$locale = \Core\I18n::getLocale();
+$waServiceMsg = \Core\I18n::get('wa_msg_service', ['service' => $service['name']]);
+\Core\View::share('wa_message', $waServiceMsg);
+?>
 
 <section class="hero-gradient py-28 relative">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -26,6 +30,7 @@
         </div>
 
         <div class="mt-10 flex flex-col sm:flex-row gap-4" data-animate="fade-up" data-delay="200">
+            <?= \Core\View::component('site/whatsapp-button', ['message' => $waServiceMsg]) ?>
             <a href="/<?= $locale ?>/contato" class="btn-primary">
                 <?= \Core\I18n::get('request_quote') ?>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
