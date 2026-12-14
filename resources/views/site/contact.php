@@ -19,10 +19,6 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         <span class="flex-1"><?= htmlspecialchars($success) ?></span>
                     </div>
-                    <div class="mb-6 p-4 bg-green-500/5 border border-green-500/20 rounded-xl flex flex-col sm:flex-row items-center gap-4">
-                        <p class="text-sm text-gray-300 flex-1"><?= \Core\I18n::get('wa_after_send') ?></p>
-                        <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_quote')]) ?>
-                    </div>
                 <?php endif; ?>
 
                 <!-- Atalho para o WhatsApp -->

@@ -287,10 +287,6 @@ return [
     'wa_msg_hosting' => 'Olá! Vim pelo site da LRV Web e quero saber mais sobre a hospedagem.',
     'wa_msg_portfolio' => 'Olá! Vi o projeto ":project" no portfólio da LRV Web e quero algo parecido.',
     'wa_msg_blog' => 'Olá! Li o artigo ":post" no blog da LRV Web e gostaria de conversar.',
-    'wa_banner_badge' => 'Atendimento rápido',
-    'wa_banner_title' => 'Prefere conversar agora? Chama a gente no WhatsApp!',
-    'wa_banner_desc' => 'Tire dúvidas, peça um orçamento ou fale com um especialista. Resposta rápida, sem compromisso.',
     'wa_contact_title' => 'Quer uma resposta mais rápida?',
     'wa_contact_desc' => 'Fale direto com a nossa equipe pelo WhatsApp — normalmente respondemos em poucos minutos.',
-    'wa_after_send' => 'Quer agilizar? Chame a gente também no WhatsApp.',
 ];

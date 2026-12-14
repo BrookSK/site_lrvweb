@@ -68,16 +68,8 @@ function isActive(string $path, string $uri): string {
                     <?php endforeach; ?>
                 </div>
 
-                <!-- WhatsApp -->
-                <a href="<?= htmlspecialchars(\Core\View::whatsappUrl()) ?>" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-2 px-3 sm:px-4 py-2.5 bg-green-500 hover:bg-green-400 text-white text-sm font-semibold rounded-xl shadow-lg shadow-green-500/20 hover:shadow-green-500/40 transition-all duration-300 hover:-translate-y-0.5"
-                   aria-label="<?= htmlspecialchars(\Core\I18n::get('wa_talk_now')) ?>">
-                    <?= \Core\View::component('site/whatsapp-icon', ['class' => 'w-4 h-4']) ?>
-                    <span class="hidden sm:inline">WhatsApp</span>
-                </a>
-
                 <!-- CTA -->
-                <a href="/<?= $locale ?>/contato" class="hidden md:inline-flex lg:hidden xl:inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-all duration-300 hover:-translate-y-0.5">
+                <a href="/<?= $locale ?>/contato" class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-500 hover:to-purple-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-all duration-300 hover:-translate-y-0.5">
                     <?= \Core\I18n::get('hero_cta') ?>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </a>

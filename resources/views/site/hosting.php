@@ -95,10 +95,7 @@ $waHostingMsg = \Core\I18n::get('wa_msg_hosting');
                     <span class="text-2xl font-bold text-white"><?= \Core\I18n::get('plan_consult') ?></span>
                 </div>
                 <p class="text-gray-400 text-sm leading-relaxed mb-8 flex-1"><?= \Core\I18n::get('hosting_custom_desc') ?></p>
-                <div class="space-y-3">
-                    <?= \Core\View::component('site/whatsapp-button', ['message' => $waHostingMsg, 'class' => 'w-full']) ?>
-                    <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-outline w-full justify-center"><?= \Core\I18n::get('hosting_talk_consultant') ?></a>
-                </div>
+                <a href="https://cloud.lrvweb.com.br/contato" target="_blank" class="btn-outline w-full justify-center"><?= \Core\I18n::get('hosting_talk_consultant') ?></a>
             </div>
         </div>
 

@@ -78,7 +78,7 @@ $waPortfolioMsg = \Core\I18n::get('wa_msg_portfolio', ['project' => $portfolio['
         <?php endif; ?>
 
         <!-- CTA: Visitar + Solicitar -->
-        <div class="flex flex-col sm:flex-row gap-4 pt-8 border-t border-white/5" data-animate="fade-up">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap gap-4 pt-8 border-t border-white/5" data-animate="fade-up">
             <?php if ($portfolio['url']): ?>
             <a href="<?= htmlspecialchars($portfolio['url']) ?>" target="_blank" rel="noopener" class="btn-primary">
                 <?= \Core\I18n::get('portfolio_visit') ?>

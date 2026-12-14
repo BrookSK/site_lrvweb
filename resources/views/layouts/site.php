@@ -257,7 +257,6 @@
         <?= $content ?>
     </main>
 
-    <?php echo \Core\View::component('site/whatsapp-banner') ?>
     <?php echo \Core\View::component('site/footer', $data ?? []) ?>
     <?php echo \Core\View::component('site/whatsapp-float') ?>
     <?php echo \Core\View::component('site/chatbot') ?>

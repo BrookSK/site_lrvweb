@@ -37,10 +37,7 @@
                     <li class="flex items-center gap-2 text-sm text-gray-300"><svg class="w-4 h-4 text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><?= $feature ?></li>
                     <?php endforeach; ?>
                 </ul>
-                <div class="space-y-3">
-                    <?= \Core\View::component('site/whatsapp-button', ['message' => \Core\I18n::get('wa_msg_service', ['service' => strip_tags((string) $s[1])]), 'class' => 'w-full']) ?>
-                    <a href="/<?= $locale ?>/contato" class="btn-outline w-full justify-center"><?= \Core\I18n::get('request_quote') ?></a>
-                </div>
+                <a href="/<?= $locale ?>/contato" class="btn-outline w-full justify-center"><?= \Core\I18n::get('request_quote') ?></a>
             </div>
             <?php endforeach; ?>
         </div>
