@@ -65,7 +65,7 @@ return [
     // Cloud / Hosting
     'hosting_badge' => 'Servidores disponíveis agora',
     'hosting_title' => 'Infraestrutura VPS para escalar seu negócio',
-    'hosting_subtitle' => 'Servidores VPS com recursos dedicados, proteção DDoS nativa, uptime 99.9% e suporte técnico — ativação em até 6 dias úteis.',
+    'hosting_subtitle' => 'Servidores VPS com recursos dedicados, proteção DDoS nativa, uptime 99.9% e suporte técnico. Ativação em até 6 dias úteis.',
     'hosting_plans_title' => 'Escolha o ideal para seu projeto',
     'hosting_plans_subtitle' => 'Todos os planos incluem proteção DDoS, SSL gratuito e suporte especializado.',
     'hosting_see_plans' => 'Ver Planos e Preços',
@@ -205,9 +205,9 @@ return [
     'contact_hours_closed' => 'Fechado',
     'contact_fast_reply' => 'Resposta Rápida',
     'contact_fast_reply_desc' => 'Respondemos todas as mensagens em até 2 horas durante o horário comercial.',
-    'contact_subject_site' => 'Orçamento — Criação de Site',
-    'contact_subject_system' => 'Orçamento — Sistema Sob Medida',
-    'contact_subject_ecommerce' => 'Orçamento — E-commerce',
+    'contact_subject_site' => 'Orçamento - Criação de Site',
+    'contact_subject_system' => 'Orçamento - Sistema Sob Medida',
+    'contact_subject_ecommerce' => 'Orçamento - E-commerce',
     'contact_subject_hosting' => 'Hospedagem de Site',
     'contact_subject_support' => 'Suporte Técnico',
     'contact_subject_partnership' => 'Parceria',
@@ -288,5 +288,5 @@ return [
     'wa_msg_portfolio' => 'Olá! Vi o projeto ":project" no portfólio da LRV Web e quero algo parecido.',
     'wa_msg_blog' => 'Olá! Li o artigo ":post" no blog da LRV Web e gostaria de conversar.',
     'wa_contact_title' => 'Quer uma resposta mais rápida?',
-    'wa_contact_desc' => 'Fale direto com a nossa equipe pelo WhatsApp — normalmente respondemos em poucos minutos.',
+    'wa_contact_desc' => 'Fale direto com a nossa equipe pelo WhatsApp. Normalmente respondemos em poucos minutos.',
 ];

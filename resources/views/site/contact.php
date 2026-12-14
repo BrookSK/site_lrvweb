@@ -102,8 +102,8 @@
                 <div class="card-premium">
                     <h3 class="font-semibold text-white mb-4"><?= \Core\I18n::get('contact_hours') ?></h3>
                     <div class="space-y-2 text-sm">
-                        <div class="flex justify-between"><span class="text-gray-400"><?= \Core\I18n::get('contact_hours_weekday') ?></span><span class="text-white">09h — 18h</span></div>
-                        <div class="flex justify-between"><span class="text-gray-400"><?= \Core\I18n::get('contact_hours_saturday') ?></span><span class="text-white">09h — 13h</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400"><?= \Core\I18n::get('contact_hours_weekday') ?></span><span class="text-white">09h às 18h</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400"><?= \Core\I18n::get('contact_hours_saturday') ?></span><span class="text-white">09h às 13h</span></div>
                         <div class="flex justify-between"><span class="text-gray-400"><?= \Core\I18n::get('contact_hours_sunday') ?></span><span class="text-gray-500"><?= \Core\I18n::get('contact_hours_closed') ?></span></div>
                     </div>
                 </div>

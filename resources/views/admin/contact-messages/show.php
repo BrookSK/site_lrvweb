@@ -45,7 +45,7 @@ $waText = rawurlencode("Olá, {$firstName}! Aqui é da LRV Web. Recebemos sua me
             <div class="space-y-3 text-sm">
                 <div><p class="text-xs text-gray-500">Nome</p><p class="text-white"><?= htmlspecialchars($m['name']) ?></p></div>
                 <div><p class="text-xs text-gray-500">E-mail</p><a href="mailto:<?= htmlspecialchars($m['email']) ?>" class="text-purple-400 hover:underline break-all"><?= htmlspecialchars($m['email']) ?></a></div>
-                <div><p class="text-xs text-gray-500">Telefone</p><p class="text-white"><?= htmlspecialchars($m['phone'] ?: '—') ?></p></div>
+                <div><p class="text-xs text-gray-500">Telefone</p><p class="text-white"><?= htmlspecialchars($m['phone'] ?: 'Não informado') ?></p></div>
                 <?php if (!empty($m['locale'])): ?>
                 <div><p class="text-xs text-gray-500">Idioma do site</p><p class="text-white"><?= strtoupper(htmlspecialchars($m['locale'])) ?></p></div>
                 <?php endif; ?>

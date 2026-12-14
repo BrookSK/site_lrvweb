@@ -65,7 +65,7 @@ return [
     // Cloud / Hosting
     'hosting_badge' => 'Servidores disponibles ahora',
     'hosting_title' => 'Infraestructura VPS para escalar tu negocio',
-    'hosting_subtitle' => 'Servidores VPS con recursos dedicados, protección DDoS nativa, 99.9% de uptime y soporte técnico — activación en hasta 6 días hábiles.',
+    'hosting_subtitle' => 'Servidores VPS con recursos dedicados, protección DDoS nativa, 99.9% de uptime y soporte técnico. Activación en hasta 6 días hábiles.',
     'hosting_plans_title' => 'Elige el ideal para tu proyecto',
     'hosting_plans_subtitle' => 'Todos los planes incluyen protección DDoS, SSL gratuito y soporte especializado.',
     'hosting_see_plans' => 'Ver Planes y Precios',
@@ -205,9 +205,9 @@ return [
     'contact_hours_closed' => 'Cerrado',
     'contact_fast_reply' => 'Respuesta Rápida',
     'contact_fast_reply_desc' => 'Respondemos todos los mensajes en hasta 2 horas durante el horario comercial.',
-    'contact_subject_site' => 'Presupuesto — Creación de Sitio',
-    'contact_subject_system' => 'Presupuesto — Sistema a Medida',
-    'contact_subject_ecommerce' => 'Presupuesto — E-commerce',
+    'contact_subject_site' => 'Presupuesto - Creación de Sitio',
+    'contact_subject_system' => 'Presupuesto - Sistema a Medida',
+    'contact_subject_ecommerce' => 'Presupuesto - E-commerce',
     'contact_subject_hosting' => 'Hospedaje Web',
     'contact_subject_support' => 'Soporte Técnico',
     'contact_subject_partnership' => 'Asociación',
@@ -288,5 +288,5 @@ return [
     'wa_msg_portfolio' => '¡Hola! Vi el proyecto ":project" en el portafolio de LRV Web y quiero algo parecido.',
     'wa_msg_blog' => '¡Hola! Leí el artículo ":post" en el blog de LRV Web y me gustaría conversar.',
     'wa_contact_title' => '¿Quieres una respuesta más rápida?',
-    'wa_contact_desc' => 'Habla directamente con nuestro equipo por WhatsApp — normalmente respondemos en pocos minutos.',
+    'wa_contact_desc' => 'Habla directamente con nuestro equipo por WhatsApp. Normalmente respondemos en pocos minutos.',
 ];

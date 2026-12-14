@@ -26,7 +26,7 @@ function dataPT($date) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($budget['name']) ?> — LRV Web</title>
+    <title><?= htmlspecialchars($budget['name']) ?> | LRV Web</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -283,7 +283,7 @@ function dataPT($date) {
 <!-- FOOTER -->
 <footer class="border-t border-gray-100 py-6 bg-white">
     <div class="max-w-3xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
-        <p>&copy; <?= date('Y') ?> LRV Web — Todos os direitos reservados.</p>
+        <p>&copy; <?= date('Y') ?> LRV Web. Todos os direitos reservados.</p>
         <p>contato@lrvweb.com.br · <a href="https://lrvweb.com.br" class="text-brand-500 hover:underline">lrvweb.com.br</a></p>
     </div>
 </footer>

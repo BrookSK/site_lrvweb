@@ -13,7 +13,7 @@ $buildUrl = function (array $override = []) use ($filter, $search, $page): strin
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
     <div>
         <h3 class="text-lg font-semibold text-white">Mensagens do Site</h3>
-        <p class="text-sm text-gray-500">Tudo o que foi enviado pelo formulário de contato — mesmo se o e-mail não tiver chegado.</p>
+        <p class="text-sm text-gray-500">Tudo o que foi enviado pelo formulário de contato, mesmo quando o e-mail não tiver chegado.</p>
     </div>
     <?php if ((int) $stats['unread'] > 0): ?>
     <form action="/admin/mensagens/marcar-todas-lidas" method="POST">
